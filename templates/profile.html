@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Trang cá nhân - Cafe_OnShop Huế{% endblock %}
+{% block content %}
+{% if user %}
+  <div class="auth-card" style="max-width: 560px;">
+    <div class="auth-header">
+      <i class="bi bi-person-circle display-5 text-warning"></i>
+      <h3 class="brand-font mt-2 mb-1">{{ user.hoten }}</h3>
+      <p class="small mb-0 opacity-75">{{ user.email }}</p>
+    </div>
+
+    <div class="p-4">
+      <h5 class="fw-bold mb-3">Thông tin tài khoản &amp; Địa chỉ nhận hàng</h5>
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="hoten">Họ và tên *</label>
+          <input id="hoten" name="hoten" class="form-control" value="{{ form_data.hoten }}" required>
+          {% if errors.hoten %}<div class="text-danger small mt-1">{{ errors.hoten }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email</label>
+          <input class="form-control" value="{{ user.email }}" disabled>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="sodienthoai">Số điện thoại *</label>
+          <input id="sodienthoai" name="sodienthoai" class="form-control" value="{{ form_data.sodienthoai }}" placeholder="0901234567" required>
+          {% if errors.sodienthoai %}<div class="text-danger small mt-1">{{ errors.sodienthoai }}</div>{% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold" for="diachi">Địa chỉ nhận hàng mặc định</label>
+          <textarea id="diachi" name="diachi" class="form-control" rows="2" placeholder="VD: 12 Lê Lợi, Phú Hội, TP. Huế">{{ form_data.diachi }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-coffee w-100 py-2 mb-3">
+          <i class="bi bi-save me-1"></i>Lưu thông tin
+        </button>
+      </form>
+
+      <hr>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button type="submit" class="btn btn-outline-danger w-100 py-2">
+          <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+        </button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="auth-card text-center p-4" style="max-width: 480px;">
+    <i class="bi bi-box-arrow-right display-4 text-muted"></i>
+    <h4 class="brand-font fw-bold mt-2">Bạn đã đăng xuất</h4>
+    <p class="text-muted small mb-4">Phiên đăng nhập hiện tại đã kết thúc.</p>
+    <form method="post" action="{{ url_for('reenter_profile') }}" class="mb-2">
+      <button type="submit" class="btn btn-coffee w-100 py-2">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Vào lại phiên tài khoản
+      </button>
+    </form>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100 py-2">Về Trang chủ</a>
+  </div>
+{% endif %}
+{% endblock %}

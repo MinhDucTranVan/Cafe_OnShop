@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ - Cafe_OnShop Huế{% endblock %}
+{% block content %}
+<section class="hero-banner mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="hero-badge d-inline-block mb-3">
+        <i class="bi bi-geo-alt-fill me-1"></i>Giao nhanh nội thành TP. Huế • 15–25 phút
+      </span>
+      <h1 class="brand-font display-6 fw-bold mb-2">Hương Vị Cố Đô Trong Từng Ly Cà Phê</h1>
+      <p class="mb-0 opacity-75">
+        Thưởng thức Cà phê Muối Huế chuẩn vị, Trà Sen Tịnh Tâm thanh mát, bánh ngọt và đồ ăn vặt.
+        Miễn phí giao hàng nội thành cho đơn từ <strong>100.000đ</strong>.
+      </p>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block text-center">
+      <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
+        <div class="small text-warning fw-semibold mb-2">ƯU ĐÃI HÔM NAY</div>
+        <div class="fs-5 fw-bold mb-1">Freeship Huế từ 100k</div>
+        <div class="small opacity-75">Nhận tại quán 12 Lê Lợi luôn 0đ ship</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu-section">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h2 class="brand-font fw-bold mb-0">Thực đơn hôm nay</h2>
+      <div class="small text-muted">7 danh mục đồ uống, bánh ngọt &amp; đồ ăn vặt đặc trưng Huế</div>
+    </div>
+    <form class="d-flex gap-2" method="get" action="{{ url_for('index') }}">
+      {% if selected_category %}
+        <input type="hidden" name="category_id" value="{{ selected_category }}">
+      {% endif %}
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input class="form-control" type="search" name="q" placeholder="Tìm cà phê, trà sen, bánh..." value="{{ keyword }}">
+        <button class="btn btn-coffee" type="submit">Tìm</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('index') }}" class="category-pill {{ 'active' if not selected_category else '' }}">
+      Tất cả
+    </a>
+    {% for cat in categories %}
+      <a href="{{ url_for('index', category_id=cat.id) }}"
+         class="category-pill {{ 'active' if selected_category == cat.id else '' }}">
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    {% for item in products %}
+      {% set cat_name = item.category.name %}
+      {% if 'Cà phê' in cat_name %}
+        {% set thumb_cls = 'thumb-coffee' %}
+        {% set icon_cls = 'bi-cup-hot-fill' %}
+      {% elif 'Trà sữa' in cat_name %}
+        {% set thumb_cls = 'thumb-milktea' %}
+        {% set icon_cls = 'bi-cup-fill' %}
+      {% elif 'Trà' in cat_name %}
+        {% set thumb_cls = 'thumb-tea' %}
+        {% set icon_cls = 'bi-cup-straw' %}
+      {% else %}
+        {% set thumb_cls = 'thumb-pastry' %}
+        {% set icon_cls = 'bi-cake2-fill' %}
+      {% endif %}
+
+      <div class="col-sm-6 col-lg-4">
+        <div class="product-card h-100 d-flex flex-column">
+          <div class="product-thumb {{ thumb_cls }}">
+            {% if item.image_url %}
+              <img src="{{ item.image_url }}" alt="{{ item.name }}">
+            {% else %}
+              <i class="bi {{ icon_cls }}"></i>
+            {% endif %}
+            <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-3 fw-normal">
+              {{ cat_name }}
+            </span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <h5 class="fw-bold mb-1">{{ item.name }}</h5>
+            <p class="text-muted small flex-grow-1 mb-3">{{ item.description }}</p>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <div>
+                <div class="small text-muted">Từ</div>
+                <div class="price-tag">{{ item.price | vnd }}</div>
+              </div>
+              <button type="button" class="btn btn-coffee btn-sm px-3"
+                      onclick="alert('Đã chọn: {{ item.name }} ({{ item.price | vnd }})')">
+                <i class="bi bi-plus-lg me-1"></i>Chọn món
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="surface-card p-5 text-center text-muted">
+          <i class="bi bi-cup fs-1 d-block mb-2"></i>
+          Không tìm thấy sản phẩm phù hợp với từ khóa của bạn.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
