@@ -8,6 +8,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from models import db, User, Category, Product, Order, OrderItem, seed_initial_data
 from sqlalchemy.exc import SQLAlchemyError
 from auth import auth
+from admin import admin_bp
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "secret_key_cafe_onshop")
@@ -17,6 +18,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
 
 db.init_app(app)
 app.register_blueprint(auth)
+app.register_blueprint(admin_bp)
 
 with app.app_context():
     db.create_all()
