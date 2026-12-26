@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Users{% endblock %}
+{% block topbar_title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Quản lý người dùng</h1>
+    <p class="page-subtitle">Xem danh sách tài khoản và phân quyền (<code>admin</code> / <code>customer</code>).</p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="admin-card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="q" class="form-label mb-1">Tìm kiếm</label>
+        <input type="text" class="form-control form-control-sm" id="q" name="q" value="{{ keyword }}" placeholder="Họ tên, email, số điện thoại...">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="role" class="form-label mb-1">Vai trò</label>
+        <select class="form-select form-select-sm" id="role" name="role">
+          <option value="">Tất cả</option>
+          {% for r in user_roles %}
+            <option value="{{ r }}" {{ 'selected' if selected_role == r else '' }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-admin-primary btn-sm flex-fill">Lọc</button>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-admin-outline btn-sm">Xóa lọc</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="card-body p-0">
+    {% if users %}
+      <div class="table-responsive">
+        <table class="table table-hover admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>SĐT</th>
+              <th>Địa chỉ</th>
+              <th class="text-center">Số đơn</th>
+              <th>Ngày tạo</th>
+              <th>Vai trò</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td class="fw-semibold">{{ u.hoten }}</td>
+                <td>{{ u.email }}</td>
+                <td class="text-nowrap">{{ u.sodienthoai or '—' }}</td>
+                <td class="small text-muted">{{ u.diachi or '—' }}</td>
+                <td class="text-center">{{ order_counts.get(u.id, 0) }}</td>
+                <td class="small text-muted text-nowrap">{{ u.ngaytao.strftime('%d/%m/%Y') }}</td>
+                <td class="text-nowrap">
+                  <form method="post" action="{{ url_for('admin.user_update_role', user_id=u.id) }}" class="d-flex align-items-center gap-2">
+                    <select name="role" class="form-select form-select-sm" style="width: 120px;">
+                      {% for r in user_roles %}
+                        <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-admin-outline btn-sm">Lưu</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% set query_params = {'q': keyword, 'role': selected_role} %}
+      {% include "admin/_pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <div>Không tìm thấy người dùng nào phù hợp.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Orders{% endblock %}
+{% block topbar_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Quản lý đơn hàng</h1>
+    <p class="page-subtitle">Tìm kiếm, lọc và cập nhật trạng thái đơn hàng của khách.</p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="admin-card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="q" class="form-label mb-1">Tìm kiếm</label>
+        <input type="text" class="form-control form-control-sm" id="q" name="q" value="{{ keyword }}" placeholder="Mã đơn, tên, SĐT, email, địa chỉ...">
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="status" class="form-label mb-1">Trạng thái</label>
+        <select class="form-select form-select-sm" id="status" name="status">
+          <option value="">Tất cả</option>
+          {% for s in all_statuses %}
+            <option value="{{ s }}" {{ 'selected' if selected_status == s else '' }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="fulfillment" class="form-label mb-1">Hình thức nhận</label>
+        <select class="form-select form-select-sm" id="fulfillment" name="fulfillment">
+          <option value="">Tất cả</option>
+          {% for f in fulfillments %}
+            <option value="{{ f }}" {{ 'selected' if selected_fulfillment == f else '' }}>{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="payment" class="form-label mb-1">Thanh toán</label>
+        <select class="form-select form-select-sm" id="payment" name="payment">
+          <option value="">Tất cả</option>
+          {% for p in payments %}
+            <option value="{{ p }}" {{ 'selected' if selected_payment == p else '' }}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-admin-primary btn-sm flex-fill">Lọc</button>
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-admin-outline btn-sm">Xóa lọc</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Orders Table -->
+<div class="admin-card">
+  <div class="card-body p-0">
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table table-hover admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Người nhận</th>
+              <th>Hình thức nhận</th>
+              <th>Thanh toán</th>
+              <th class="text-end">Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Ngày đặt</th>
+              <th class="text-end">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              <tr>
+                <td class="fw-semibold">#{{ o.id }}</td>
+                <td>
+                  <div class="fw-medium">{{ o.hoten }}</div>
+                  <div class="small text-muted">{{ o.sodienthoai }}</div>
+                </td>
+                <td class="small">{{ o.hinhthuc_nhan }}</td>
+                <td class="small">{{ o.thanhtoan }}</td>
+                <td class="text-end fw-semibold">{{ o.tongtien|vnd }}</td>
+                <td>
+                  {% if o.trangthai == 'Hoàn thành' %}
+                    <span class="badge text-bg-success">{{ o.trangthai }}</span>
+                  {% elif o.trangthai == 'Đã hủy' %}
+                    <span class="badge text-bg-danger">{{ o.trangthai }}</span>
+                  {% elif o.trangthai == 'Chờ xác nhận' %}
+                    <span class="badge text-bg-warning">{{ o.trangthai }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ o.trangthai }}</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted text-nowrap">{{ o.ngaydat.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td class="text-end">
+                  <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-admin-outline btn-sm">
+                    <i class="bi bi-eye me-1"></i>Chi tiết
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% set query_params = {'q': keyword, 'status': selected_status, 'fulfillment': selected_fulfillment, 'payment': selected_payment} %}
+      {% include "admin/_pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-receipt"></i>
+        <div>Không tìm thấy đơn hàng nào phù hợp.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

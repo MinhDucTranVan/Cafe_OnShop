@@ -1,0 +1,83 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Thêm sản phẩm' if mode == 'create' else 'Chỉnh sửa sản phẩm' }}{% endblock %}
+{% block topbar_title %}{{ 'Thêm sản phẩm' if mode == 'create' else 'Chỉnh sửa sản phẩm' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'Thêm sản phẩm mới' if mode == 'create' else 'Chỉnh sửa sản phẩm' }}</h1>
+    <p class="page-subtitle">Điền thông tin sản phẩm theo cấu trúc dữ liệu hiện có.</p>
+  </div>
+  <a href="{{ url_for('admin.products') }}" class="btn btn-admin-outline btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Quay lại
+  </a>
+</div>
+
+<div class="admin-card" style="max-width: 760px;">
+  <div class="card-body">
+    <form method="post" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-8">
+          <label for="name" class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+          <input type="text" class="form-control {{ 'is-invalid' if errors.get('name') else '' }}" id="name" name="name" value="{{ form_data.name }}" required>
+          {% if errors.get('name') %}
+            <div class="invalid-feedback">{{ errors.name }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="price" class="form-label">Giá bán (VND) <span class="text-danger">*</span></label>
+          <input type="number" min="0" step="1000" class="form-control {{ 'is-invalid' if errors.get('price') else '' }}" id="price" name="price" value="{{ form_data.price }}" required>
+          {% if errors.get('price') %}
+            <div class="invalid-feedback">{{ errors.price }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="category_id" class="form-label">Danh mục <span class="text-danger">*</span></label>
+          <select class="form-select {{ 'is-invalid' if errors.get('category_id') else '' }}" id="category_id" name="category_id" required>
+            <option value="">-- Chọn danh mục --</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {{ 'selected' if form_data.category_id|string == cat.id|string else '' }}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('category_id') %}
+            <div class="invalid-feedback">{{ errors.category_id }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="image_url" class="form-label">Đường dẫn hình ảnh</label>
+          <input type="text" class="form-control" id="image_url" name="image_url" value="{{ form_data.image_url }}" placeholder="/static/images/ca-phe.jpg">
+        </div>
+
+        <div class="col-12">
+          <label for="description" class="form-label">Mô tả</label>
+          <textarea class="form-control" id="description" name="description" rows="3" placeholder="Mô tả ngắn gọn về món...">{{ form_data.description }}</textarea>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="is_available" name="is_available" {{ 'checked' if form_data.is_available else '' }}>
+            <label class="form-check-label" for="is_available">Đang bán (hiển thị trên cửa hàng)</label>
+          </div>
+        </div>
+
+        {% if form_data.image_url %}
+          <div class="col-12">
+            <div class="small text-muted mb-1">Xem trước ảnh:</div>
+            <img src="{{ form_data.image_url }}" alt="Preview" class="product-thumb" style="width: 96px; height: 96px;">
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex gap-2 mt-4 pt-3 border-top" style="border-color: var(--border-color) !important;">
+        <button type="submit" class="btn btn-admin-primary">
+          <i class="bi bi-check-lg me-1"></i>{{ 'Thêm sản phẩm' if mode == 'create' else 'Lưu thay đổi' }}
+        </button>
+        <a href="{{ url_for('admin.products') }}" class="btn btn-admin-outline">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

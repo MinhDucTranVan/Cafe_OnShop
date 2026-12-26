@@ -1,0 +1,241 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Tổng quan cửa hàng</h1>
+    <p class="page-subtitle">Số liệu tổng hợp trực tiếp từ cơ sở dữ liệu Cafe_OnShop Huế.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.product_create') }}" class="btn btn-admin-caramel btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+    </a>
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-admin-outline btn-sm">
+      <i class="bi bi-receipt me-1"></i>Xem đơn hàng
+    </a>
+  </div>
+</div>
+
+<!-- Metrics -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center justify-content-between gap-3">
+      <div>
+        <div class="stat-label">Doanh thu (không gồm hủy)</div>
+        <div class="stat-value">{{ total_revenue|vnd }}</div>
+      </div>
+      <span class="stat-icon"><i class="bi bi-cash-stack"></i></span>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center justify-content-between gap-3">
+      <div>
+        <div class="stat-label">Tổng đơn hàng</div>
+        <div class="stat-value">{{ total_orders }}</div>
+        <div class="small text-muted mt-1">{{ pending_orders }} chờ xác nhận</div>
+      </div>
+      <span class="stat-icon"><i class="bi bi-receipt-cutoff"></i></span>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center justify-content-between gap-3">
+      <div>
+        <div class="stat-label">Sản phẩm</div>
+        <div class="stat-value">{{ total_products }}</div>
+        <div class="small text-muted mt-1">{{ available_products }} đang bán • {{ total_categories }} danh mục</div>
+      </div>
+      <span class="stat-icon"><i class="bi bi-cup-hot"></i></span>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card d-flex align-items-center justify-content-between gap-3">
+      <div>
+        <div class="stat-label">Tài khoản người dùng</div>
+        <div class="stat-value">{{ total_users }}</div>
+      </div>
+      <span class="stat-icon"><i class="bi bi-people"></i></span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Monthly Revenue Column Chart -->
+  <div class="col-12">
+    <div class="admin-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-bar-chart-fill me-2" style="color: var(--caramel);"></i>Doanh thu 6 tháng gần nhất</span>
+        <span class="small text-muted">Không bao gồm đơn đã hủy</span>
+      </div>
+      <div class="card-body">
+        <div class="monthly-chart" role="img" aria-label="Sơ đồ cột doanh thu 6 tháng gần nhất">
+          {% for item in monthly_chart %}
+            <div class="monthly-chart-col" title="{{ item.label }}: {{ item.revenue|vnd }} ({{ item.orders }} đơn)">
+              <div class="monthly-chart-value">
+                {% if item.revenue > 0 %}
+                  {{ item.revenue|vnd }}
+                {% else %}
+                  0đ
+                {% endif %}
+              </div>
+              <div class="monthly-chart-track">
+                <div class="monthly-chart-bar" style="height: {{ item.height_pct }}%;"></div>
+              </div>
+              <div class="monthly-chart-label">{{ item.label }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        {% if not has_monthly_revenue %}
+          <div class="small text-muted text-center mt-3">
+            Chưa có doanh thu phát sinh trong 6 tháng gần nhất. Biểu đồ sẽ tự động cập nhật khi có đơn hàng hợp lệ.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="col-12 col-xl-7">
+    <div class="admin-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2" style="color: var(--caramel);"></i>Đơn hàng gần đây</span>
+        <a href="{{ url_for('admin.orders') }}" class="small text-decoration-none" style="color: var(--caramel);">Xem tất cả</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_orders %}
+          <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Người nhận</th>
+                  <th>Tổng tiền</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày đặt</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in recent_orders %}
+                  <tr>
+                    <td>
+                      <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="fw-semibold text-decoration-none" style="color: var(--primary-brown);">#{{ o.id }}</a>
+                    </td>
+                    <td>
+                      <div class="fw-medium">{{ o.hoten }}</div>
+                      <div class="small text-muted">{{ o.sodienthoai }}</div>
+                    </td>
+                    <td class="fw-semibold">{{ o.tongtien|vnd }}</td>
+                    <td>
+                      {% if o.trangthai == 'Hoàn thành' %}
+                        <span class="badge text-bg-success">{{ o.trangthai }}</span>
+                      {% elif o.trangthai == 'Đã hủy' %}
+                        <span class="badge text-bg-danger">{{ o.trangthai }}</span>
+                      {% elif o.trangthai == 'Chờ xác nhận' %}
+                        <span class="badge text-bg-warning">{{ o.trangthai }}</span>
+                      {% else %}
+                        <span class="badge text-bg-secondary">{{ o.trangthai }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted text-nowrap">{{ o.ngaydat.strftime('%d/%m/%Y %H:%M') }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <div>Chưa có đơn hàng nào trong hệ thống.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Summary -->
+  <div class="col-12 col-xl-5">
+    <div class="admin-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-tags me-2" style="color: var(--caramel);"></i>Phân bố sản phẩm theo danh mục</span>
+        <a href="{{ url_for('admin.categories') }}" class="small text-decoration-none" style="color: var(--caramel);">Quản lý</a>
+      </div>
+      <div class="card-body">
+        {% if category_summaries %}
+          <div class="d-flex flex-column gap-3">
+            {% for row in category_summaries %}
+              {% set pct = (row.product_count / max_cat_count * 100)|round(0)|int %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-medium">{{ row.name }}</span>
+                  <span class="text-muted">{{ row.product_count }} sản phẩm</span>
+                </div>
+                <div class="progress coffee-progress" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" style="width: {{ pct }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-tags"></i>
+            <div>Chưa có danh mục nào.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Products -->
+  <div class="col-12">
+    <div class="admin-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-star me-2" style="color: var(--caramel);"></i>Sản phẩm bán chạy</span>
+        <a href="{{ url_for('admin.reports') }}" class="small text-decoration-none" style="color: var(--caramel);">Xem báo cáo</a>
+      </div>
+      <div class="card-body p-0">
+        {% if popular_products %}
+          <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Danh mục</th>
+                  <th class="text-end">Giá hiện tại</th>
+                  <th class="text-end">Số lượng đã bán</th>
+                  <th class="text-end">Doanh thu ghi nhận</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for product, sold_qty, revenue in popular_products %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        {% if product.image_url %}
+                          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-thumb">
+                        {% else %}
+                          <span class="product-thumb-placeholder"><i class="bi bi-image"></i></span>
+                        {% endif %}
+                        <span class="fw-medium">{{ product.name }}</span>
+                      </div>
+                    </td>
+                    <td>{{ product.category.name }}</td>
+                    <td class="text-end">{{ product.price|vnd }}</td>
+                    <td class="text-end fw-semibold">{{ sold_qty }}</td>
+                    <td class="text-end fw-semibold">{{ revenue|vnd }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-cup-straw"></i>
+            <div>Chưa có dữ liệu bán hàng từ các đơn hàng.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

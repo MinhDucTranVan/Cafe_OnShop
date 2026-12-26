@@ -1,0 +1,176 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Reports{% endblock %}
+{% block topbar_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Báo cáo kinh doanh</h1>
+    <p class="page-subtitle">Tổng hợp trực tiếp từ các bảng đơn hàng và chi tiết đơn hàng trong cơ sở dữ liệu.</p>
+  </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Doanh thu (trừ đơn hủy)</div>
+      <div class="stat-value">{{ total_revenue|vnd }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Tổng đơn hàng</div>
+      <div class="stat-value">{{ total_orders }}</div>
+      <div class="small text-muted mt-1">{{ non_cancelled_orders }} đơn hợp lệ</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Sản phẩm đã bán</div>
+      <div class="stat-value">{{ total_items_sold }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Giá trị đơn trung bình</div>
+      <div class="stat-value">{{ avg_order_value|vnd }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- By Status -->
+  <div class="col-12 col-lg-4">
+    <div class="admin-card h-100">
+      <div class="card-header">Theo trạng thái đơn hàng</div>
+      <div class="card-body">
+        {% if status_rows %}
+          <div class="d-flex flex-column gap-3">
+            {% for row in status_rows %}
+              {% set pct = (row.order_count / total_orders * 100)|round(0)|int if total_orders else 0 %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-medium">{{ row.trangthai }}</span>
+                  <span class="text-muted">{{ row.order_count }} đơn ({{ pct }}%)</span>
+                </div>
+                <div class="progress coffee-progress mb-1">
+                  <div class="progress-bar" style="width: {{ pct }}%"></div>
+                </div>
+                <div class="small text-muted text-end">{{ row.revenue|vnd }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <i class="bi bi-bar-chart"></i>
+            <div>Chưa có dữ liệu đơn hàng.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- By Fulfillment -->
+  <div class="col-12 col-lg-4">
+    <div class="admin-card h-100">
+      <div class="card-header">Theo hình thức nhận hàng</div>
+      <div class="card-body">
+        {% if fulfillment_rows %}
+          <div class="d-flex flex-column gap-3">
+            {% for row in fulfillment_rows %}
+              {% set pct = (row.order_count / non_cancelled_orders * 100)|round(0)|int if non_cancelled_orders else 0 %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-medium">{{ row.hinhthuc_nhan }}</span>
+                  <span class="text-muted">{{ row.order_count }} đơn ({{ pct }}%)</span>
+                </div>
+                <div class="progress coffee-progress mb-1">
+                  <div class="progress-bar" style="width: {{ pct }}%"></div>
+                </div>
+                <div class="small text-muted text-end">{{ row.revenue|vnd }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <i class="bi bi-truck"></i>
+            <div>Chưa có dữ liệu hình thức nhận hàng.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- By Payment -->
+  <div class="col-12 col-lg-4">
+    <div class="admin-card h-100">
+      <div class="card-header">Theo phương thức thanh toán</div>
+      <div class="card-body">
+        {% if payment_rows %}
+          <div class="d-flex flex-column gap-3">
+            {% for row in payment_rows %}
+              {% set pct = (row.order_count / non_cancelled_orders * 100)|round(0)|int if non_cancelled_orders else 0 %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-medium">{{ row.thanhtoan }}</span>
+                  <span class="text-muted">{{ row.order_count }} đơn ({{ pct }}%)</span>
+                </div>
+                <div class="progress coffee-progress mb-1">
+                  <div class="progress-bar" style="width: {{ pct }}%"></div>
+                </div>
+                <div class="small text-muted text-end">{{ row.revenue|vnd }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state py-4">
+            <i class="bi bi-credit-card"></i>
+            <div>Chưa có dữ liệu thanh toán.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Products -->
+  <div class="col-12">
+    <div class="admin-card">
+      <div class="card-header">Top sản phẩm theo doanh thu</div>
+      <div class="card-body p-0">
+        {% if top_products %}
+          <div class="table-responsive">
+            <table class="table table-hover admin-table mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Sản phẩm</th>
+                  <th>Danh mục</th>
+                  <th class="text-end">Số lượng đã bán</th>
+                  <th class="text-end">Doanh thu</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in top_products %}
+                  <tr>
+                    <td class="text-muted">{{ loop.index }}</td>
+                    <td class="fw-medium">{{ row.name }}</td>
+                    <td>{{ row.category_name }}</td>
+                    <td class="text-end">{{ row.sold_qty }}</td>
+                    <td class="text-end fw-semibold">{{ row.revenue|vnd }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-cup-straw"></i>
+            <div>Chưa có dữ liệu sản phẩm bán ra.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
