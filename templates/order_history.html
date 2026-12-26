@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+
+{% block title %}Lịch sử mua hàng - Cafe_OnShop Huế{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/order_history.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="history-page">
+
+    <!-- PAGE HEADING -->
+    <section class="history-heading">
+
+        <div>
+
+            <span class="history-eyebrow">YOUR ORDERS</span>
+
+            <h1 class="brand-font fw-bold mt-2 mb-2">
+                Lịch sử mua hàng
+            </h1>
+
+            <p class="text-muted mb-0">
+                Theo dõi và quản lý các đơn hàng của bạn.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('index') }}" class="continue-shopping">
+            <i class="bi bi-arrow-left me-2"></i>
+            Tiếp tục mua hàng
+        </a>
+
+    </section>
+
+
+    {% if orders %}
+
+
+    <!-- ORDER STATISTICS -->
+    <section class="history-statistics">
+
+        <div class="history-stat-card surface-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <div>
+                <span>Tổng đơn hàng</span>
+                <strong>{{ status_counts.all }}</strong>
+            </div>
+
+        </div>
+
+
+        <div class="history-stat-card surface-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+            <div>
+                <span>Chờ xác nhận</span>
+                <strong>{{ status_counts.pending }}</strong>
+            </div>
+
+        </div>
+
+
+        <div class="history-stat-card surface-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <span>Đã hoàn thành</span>
+                <strong>{{ status_counts.completed }}</strong>
+            </div>
+
+        </div>
+
+
+        <div class="history-stat-card surface-card">
+
+            <div class="stat-icon">
+                <i class="bi bi-cup-hot"></i>
+            </div>
+
+            <div>
+                <span>Tổng sản phẩm</span>
+                <strong>{{ total_items }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ORDER LIST HEADING -->
+    <section class="history-list-section">
+
+        <div class="history-list-heading">
+
+            <h4 class="brand-font fw-bold mb-0">
+                Đơn hàng của bạn
+            </h4>
+
+            <span class="text-muted small">
+                {{ status_counts.all }} đơn hàng
+            </span>
+
+        </div>
+
+
+        <!-- FILTERS -->
+        <div class="history-filters">
+
+            <button type="button"
+                    class="history-filter active"
+                    data-order-filter="all">
+
+                Tất cả
+                <span>{{ status_counts.all }}</span>
+
+            </button>
+
+
+            <button type="button"
+                    class="history-filter"
+                    data-order-filter="pending">
+
+                Chờ xác nhận
+                <span>{{ status_counts.pending }}</span>
+
+            </button>
+
+
+            <button type="button"
+                    class="history-filter"
+                    data-order-filter="processing">
+
+                Đang xử lý
+                <span>{{ status_counts.processing }}</span>
+
+            </button>
+
+
+            <button type="button"
+                    class="history-filter"
+                    data-order-filter="completed">
+
+                Hoàn thành
+                <span>{{ status_counts.completed }}</span>
+
+            </button>
+
+
+            <button type="button"
+                    class="history-filter"
+                    data-order-filter="cancelled">
+
+                Đã hủy
+                <span>{{ status_counts.cancelled }}</span>
+
+            </button>
+
+        </div>
+
+
+        <!-- ORDERS -->
+        <div class="history-orders" id="historyOrders">
+
+            {% for order in orders %}
+
+            {% set status_group = order.trangthai | order_status_group %}
+
+            <article class="history-order surface-card"
+                     data-order-card
+                     data-status="{{ status_group }}">
+
+
+                <!-- ORDER HEADER -->
+                <div class="history-order-header">
+
+                    <div class="history-order-info">
+
+                        <strong class="order-code">
+                            Đơn hàng #ON-{{ "%04d"|format(order.id) }}
+                        </strong>
+
+                        <span class="order-date">
+                            <i class="bi bi-calendar3 me-1"></i>
+
+                            {{ order.ngaydat.strftime('%d/%m/%Y lúc %H:%M') }}
+                        </span>
+
+                    </div>
+
+
+                    <span class="order-status status-{{ status_group }}">
+
+                        <span class="status-dot"></span>
+
+                        {{ order.trangthai }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- ORDER PRODUCTS -->
+                <div class="history-order-products">
+
+                    {% for item in order.items %}
+
+                    <div class="history-product">
+
+                        <div class="history-product-image">
+
+                            {% if item.product and item.product.image_url %}
+
+                            <img src="{{ item.product.image_url }}"
+                                 alt="{{ item.product.name }}"
+                                 onerror="this.hidden=true;
+                                          this.nextElementSibling.hidden=false;">
+
+                            <span class="product-image-fallback" hidden>
+                                <i class="bi bi-cup-hot"></i>
+                            </span>
+
+                            {% else %}
+
+                            <span class="product-image-fallback">
+                                <i class="bi bi-cup-hot"></i>
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="history-product-info">
+
+                            <h5>
+                                {{ item.product.name if item.product else "Sản phẩm không còn tồn tại" }}
+                            </h5>
+
+                            <p>
+
+                                {% if item.size != "Không" %}
+                                    Size {{ item.size }} ·
+                                {% endif %}
+
+                                {% if item.duong != "Không" %}
+                                    Đường {{ item.duong }} ·
+                                {% endif %}
+
+                                {% if item.da != "Không" %}
+                                    Đá {{ item.da }}
+                                {% endif %}
+
+                            </p>
+
+                            {% if item.topping != "Không" %}
+
+                            <p>Topping: {{ item.topping }}</p>
+
+                            {% endif %}
+
+                            <span class="product-quantity">
+                                Số lượng: {{ item.soluong }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="history-product-price">
+
+                            <strong>
+                                {{ (item.dongia * item.soluong) | vnd }}
+                            </strong>
+
+                            <span>
+                                {{ item.dongia | vnd }} / món
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- ORDER FOOTER -->
+                <div class="history-order-footer">
+
+                    <div class="history-order-total">
+
+                        <span>Tổng thanh toán</span>
+
+                        <strong>
+                            {{ order.tongtien | vnd }}
+                        </strong>
+
+                    </div>
+
+
+                    <details class="history-order-details">
+
+                        <summary class="btn btn-outline-coffee btn-sm px-3">
+
+                            <i class="bi bi-eye me-1"></i>
+                            Xem chi tiết
+
+                        </summary>
+
+
+                        <div class="order-detail-panel">
+
+                            <h5 class="brand-font fw-bold mb-3">
+                                Chi tiết đơn hàng
+                            </h5>
+
+
+                            <div class="detail-grid">
+
+                                <div>
+                                    <span>Mã đơn hàng</span>
+                                    <strong>ON-{{ "%04d"|format(order.id) }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Ngày đặt</span>
+                                    <strong>{{ order.ngaydat.strftime('%d/%m/%Y %H:%M') }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Người nhận</span>
+                                    <strong>{{ order.hoten }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Số điện thoại</span>
+                                    <strong>{{ order.sodienthoai }}</strong>
+                                </div>
+
+                                <div class="detail-full">
+                                    <span>Email</span>
+                                    <strong>{{ order.email or "Chưa cung cấp" }}</strong>
+                                </div>
+
+                                <div class="detail-full">
+                                    <span>Địa chỉ nhận hàng</span>
+                                    <strong>{{ order.diachi }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Hình thức nhận</span>
+                                    <strong>{{ order.hinhthuc_nhan }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Khu vực</span>
+                                    <strong>{{ order.khuvuc }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Thanh toán</span>
+                                    <strong>{{ order.thanhtoan }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Trạng thái</span>
+                                    <strong>{{ order.trangthai }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Tạm tính</span>
+                                    <strong>{{ order.tamtinh | vnd }}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Phí giao hàng</span>
+                                    <strong>{{ order.phigiaohang | vnd }}</strong>
+                                </div>
+
+                                <div class="detail-full">
+                                    <span>Ghi chú</span>
+                                    <strong>{{ order.ghichu or "Không có" }}</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+
+            <!-- FILTER EMPTY -->
+            <div id="historyFilterEmpty"
+                 class="filter-empty surface-card"
+                 hidden>
+
+                <i class="bi bi-inbox"></i>
+
+                <h5>Không có đơn hàng phù hợp</h5>
+
+                <p>
+                    Không tìm thấy đơn hàng thuộc trạng thái bạn chọn.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {% else %}
+
+
+    <!-- EMPTY ORDER HISTORY -->
+    <section class="history-empty surface-card">
+
+        <div class="empty-history-icon">
+            <i class="bi bi-receipt"></i>
+        </div>
+
+        <h3 class="brand-font fw-bold">
+            Bạn chưa có đơn hàng nào
+        </h3>
+
+        <p>
+            Các đơn hàng sau khi bạn đặt sẽ được hiển thị
+            tại đây. Hãy khám phá thực đơn của Cafe_OnShop nhé!
+        </p>
+
+        <a href="{{ url_for('index') }}" class="btn btn-coffee px-4 py-2">
+
+            <i class="bi bi-cup-hot me-2"></i>
+            Khám phá thực đơn
+
+        </a>
+
+    </section>
+
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block page_scripts %}
+
+<script src="{{ url_for('static', filename='js/order_history.js') }}"></script>
+
+{% endblock %}
