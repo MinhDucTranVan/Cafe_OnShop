@@ -40,13 +40,13 @@ class Category(db.Model):
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
 
-    drinks: Mapped[list["Drink"]] = relationship(
+    products: Mapped[list["Product"]] = relationship(
         back_populates="category", cascade="all, delete-orphan"
     )
 
 
-class Drink(db.Model):
-    __tablename__ = "drink"
+class Product(db.Model):
+    __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False, unique=True)
@@ -58,8 +58,8 @@ class Drink(db.Model):
     category_id: Mapped[int] = mapped_column(
         ForeignKey("category.id"), nullable=False
     )
-    category: Mapped["Category"] = relationship(back_populates="drinks")
-    order_items: Mapped[list["OrderItem"]] = relationship(back_populates="drink")
+    category: Mapped["Category"] = relationship(back_populates="products")
+    order_items: Mapped[list["OrderItem"]] = relationship(back_populates="product")
 
 
 class Order(db.Model):
@@ -97,7 +97,7 @@ class OrderItem(db.Model):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     order_id: Mapped[int] = mapped_column(ForeignKey("order.id"), nullable=False)
-    drink_id: Mapped[int] = mapped_column(ForeignKey("drink.id"), nullable=False)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
 
     size: Mapped[str] = mapped_column(String(10), default="M")
     duong: Mapped[str] = mapped_column(String(20), default="100%")
@@ -107,7 +107,7 @@ class OrderItem(db.Model):
     dongia: Mapped[int] = mapped_column(Integer, nullable=False)
 
     order: Mapped["Order"] = relationship(back_populates="items")
-    drink: Mapped["Drink"] = relationship(back_populates="order_items")
+    product: Mapped["Product"] = relationship(back_populates="order_items")
 
 
 def seed_initial_data() -> None:
@@ -124,26 +124,13 @@ def seed_initial_data() -> None:
 
     if not Category.query.first():
         category_specs = [
-            ("Cà phê truyền thống", "Cà phê phin đậm đà & đặc sản Huế"),
-            ("Cà phê máy (Espresso)", "Espresso, Americano, Latte, Cappuccino"),
-            ("Cold Brew", "Cà phê ủ lạnh thanh mượt ít đắng"),
-            ("Bạc xỉu & Sữa tươi", "Béo thơm sữa tươi hòa quyện cà phê"),
-            ("Trà trái cây", "Trà ủ lạnh kết hợp trái cây tươi"),
-            ("Trà sen & Đặc sản Huế", "Hương vị trà cố đô thanh tao"),
-            ("Trà sữa truyền thống", "Trà sữa béo dịu dễ uống"),
-            ("Trà sữa Ô Long", "Trà Ô Long rang đậm vị"),
-            ("Matcha & Trà xanh", "Bột trà xanh Nhật Bản nguyên chất"),
-            ("Đá xay (Freeze)", "Thức uống đá xay mát lạnh"),
-            ("Nước ép trái cây", "Nước ép tươi nguyên chất mỗi ngày"),
-            ("Sinh tố", "Sinh tố trái cây mịn béo bổ dưỡng"),
-            ("Sữa chua & Yakult", "Chua ngọt thanh mát tốt cho tiêu hóa"),
-            ("Cacao & Chocolate", "Đậm vị cacao và socola Bỉ"),
-            ("Bánh ngọt (Cake)", "Bánh kem lạnh ăn kèm cà phê"),
-            ("Bánh mì & Croissant", "Bánh nướng nóng giòn mỗi sáng"),
-            ("Bánh quy & Pastry", "Bánh ngọt nhỏ dùng cùng trà chiều"),
-            ("Đồ ăn vặt mặn", "Món nhâm nhi cay giòn vui miệng"),
-            ("Hạt & Ăn vặt nhẹ", "Các loại hạt rang thơm bùi"),
-            ("Combo Tiết Kiệm", "Combo đồ uống + bánh/ăn vặt giá hời"),
+            ("Cà phê", "Cà phê phin truyền thống, Espresso, Cold Brew & Bạc xỉu"),
+            ("Trà", "Trà trái cây tươi, trà sen & đặc sản cung đình Huế"),
+            ("Trà sữa & Matcha", "Trà sữa truyền thống, Ô Long & Matcha Nhật Bản"),
+            ("Đá xay & Cacao", "Freeze mát lạnh và Cacao nóng đậm vị"),
+            ("Nước ép & Sinh tố", "Nước ép tươi, sinh tố & sữa chua giải nhiệt"),
+            ("Bánh ngọt", "Bánh kem lạnh, Croissant & bánh quy dùng kèm trà/cà phê"),
+            ("Ăn vặt & Combo", "Đồ nhâm nhi mặn/nhẹ và các combo tiết kiệm"),
         ]
         categories = {
             name: Category(name=name, description=desc)
@@ -153,31 +140,44 @@ def seed_initial_data() -> None:
         db.session.flush()
 
         sample_items = [
-            Drink(name="Cà phê Muối Huế", price=35000, image_url="/static/images/ca-phe.jpg", description="Đặc sản cố đô với kem muối béo mặn hòa quyện cà phê phin.", category=categories["Cà phê truyền thống"]),
-            Drink(name="Cà phê Sữa Đá", price=29000, image_url="/static/images/ca-phe.jpg", description="Cà phê rang xay đậm vị kết hợp sữa đặc truyền thống.", category=categories["Cà phê truyền thống"]),
-            Drink(name="Americano Đá", price=39000, image_url="/static/images/espresso-latte.jpg", description="Espresso pha nước lọc mát lạnh, hậu vị sạch.", category=categories["Cà phê máy (Espresso)"]),
-            Drink(name="Latte Nóng", price=45000, image_url="/static/images/espresso-latte.jpg", description="Espresso đánh bọt sữa tươi mịn màng.", category=categories["Cà phê máy (Espresso)"]),
-            Drink(name="Cold Brew Cam Sả", price=49000, image_url="/static/images/cold-brew.jpg", description="Cà phê ủ lạnh 18 giờ cùng cam vàng và hương sả.", category=categories["Cold Brew"]),
-            Drink(name="Bạc Xỉu Đá", price=35000, image_url="/static/images/bac-xiu.jpg", description="Nhiều sữa tươi thanh mát, thoảng hương cà phê.", category=categories["Bạc xỉu & Sữa tươi"]),
-            Drink(name="Trà Đào Cam Sả", price=45000, image_url="/static/images/tra-trai-cay.jpg", description="Trà đen ủ lạnh thơm hương sả cùng đào miếng giòn.", category=categories["Trà trái cây"]),
-            Drink(name="Trà Vải Hoa Hồng", price=47000, image_url="/static/images/tra-trai-cay.jpg", description="Trà thơm hương hoa hồng kèm trái vải ngọt thanh.", category=categories["Trà trái cây"]),
-            Drink(name="Trà Sen Vàng Huế", price=49000, image_url="/static/images/tra-sen.jpg", description="Hương sen Tịnh Tâm thanh mát kết hợp lớp kem sữa dịu nhẹ.", category=categories["Trà sen & Đặc sản Huế"]),
-            Drink(name="Trà Cung Đình Đá", price=32000, image_url="/static/images/tra-sen.jpg", description="Thảo mộc cung đình Huế giải nhiệt thanh lọc.", category=categories["Trà sen & Đặc sản Huế"]),
-            Drink(name="Trà Sữa Trân Châu Đường Đen", price=45000, image_url="/static/images/tra-sua-duong-den.jpg", description="Trà sữa truyền thống kèm trân châu đường đen dẻo thơm.", category=categories["Trà sữa truyền thống"]),
-            Drink(name="Trà Sữa Ô Long Nướng", price=48000, image_url="/static/images/tra-sua.jpg", description="Trà Ô Long rang thơm nồng cùng sữa tươi thanh béo.", category=categories["Trà sữa Ô Long"]),
-            Drink(name="Matcha Latte", price=52000, image_url="/static/images/matcha.jpg", description="Bột trà xanh Nhật Bản đánh mịn với sữa tươi.", category=categories["Matcha & Trà xanh"]),
-            Drink(name="Freeze Trà Xanh", price=55000, image_url="/static/images/freeze-tra-xanh.jpg", description="Trà xanh đá xay mịn phủ lớp kem tươi béo ngậy.", category=categories["Đá xay (Freeze)"]),
-            Drink(name="Nước Ép Cam Tươi", price=39000, image_url="/static/images/nuoc-ep-cam.jpg", description="Cam sành vắt tươi 100% giàu vitamin C.", category=categories["Nước ép trái cây"]),
-            Drink(name="Sinh Tố Bơ Sáp", price=48000, image_url="/static/images/matcha.jpg", description="Bơ sáp Đắk Lắk xay mịn cùng sữa đặc béo ngậy.", category=categories["Sinh tố"]),
-            Drink(name="Sữa Chua Đánh Đá Việt Quất", price=42000, image_url="/static/images/tra-sua.jpg", description="Sữa chua nhà làm kết hợp mứt việt quất chua ngọt.", category=categories["Sữa chua & Yakult"]),
-            Drink(name="Cacao Sữa Nóng", price=38000, image_url="/static/images/cacao-nong.jpg", description="Cacao nguyên chất đậm đà ấm bụng cho ngày mưa Huế.", category=categories["Cacao & Chocolate"]),
-            Drink(name="Tiramisu Cà Phê", price=45000, image_url="/static/images/banh-ngot.jpg", description="Bánh kem phô mai mềm mịn thấm vị espresso đậm đà.", category=categories["Bánh ngọt (Cake)"]),
-            Drink(name="Bánh Phô Mai Cháy", price=49000, image_url="/static/images/banh-ngot.jpg", description="Basque Burnt Cheesecake béo ngậy, tan mềm trong miệng.", category=categories["Bánh ngọt (Cake)"]),
-            Drink(name="Croissant Bơ Tỏi", price=38000, image_url="/static/images/banh-ngot.jpg", description="Bánh sừng bò ngàn lớp nướng giòn thơm bơ tỏi.", category=categories["Bánh mì & Croissant"]),
-            Drink(name="Cookie Socola Chip", price=25000, image_url="/static/images/banh-ngot.jpg", description="Bánh quy bơ nướng giòn rụm nhiều socola chip.", category=categories["Bánh quy & Pastry"]),
-            Drink(name="Khô Gà Lá Chanh", price=32000, image_url="/static/images/an-vat.jpg", description="Khô gà xé sợi cay nhẹ thơm mùi lá chanh giòn rụm.", category=categories["Đồ ăn vặt mặn"]),
-            Drink(name="Hạt Hướng Dương Vị Dừa", price=22000, image_url="/static/images/an-vat.jpg", description="Hạt hướng dương rang thơm bùi, hợp nhâm nhi cùng trà.", category=categories["Hạt & Ăn vặt nhẹ"]),
-            Drink(name="Combo Sáng Cố Đô", price=65000, image_url="/static/images/banh-ngot.jpg", description="1 Cà phê Muối Huế + 1 Croissant Bơ Tỏi tiết kiệm hơn.", category=categories["Combo Tiết Kiệm"]),
+            # Cà phê
+            Product(name="Cà phê Muối Huế", price=35000, image_url="/static/images/ca-phe.jpg", description="Đặc sản cố đô với kem muối béo mặn hòa quyện cà phê phin.", category=categories["Cà phê"]),
+            Product(name="Cà phê Sữa Đá", price=29000, image_url="/static/images/ca-phe.jpg", description="Cà phê rang xay đậm vị kết hợp sữa đặc truyền thống.", category=categories["Cà phê"]),
+            Product(name="Americano Đá", price=39000, image_url="/static/images/espresso-latte.jpg", description="Espresso pha nước lọc mát lạnh, hậu vị sạch.", category=categories["Cà phê"]),
+            Product(name="Latte Nóng", price=45000, image_url="/static/images/espresso-latte.jpg", description="Espresso đánh bọt sữa tươi mịn màng.", category=categories["Cà phê"]),
+            Product(name="Cold Brew Cam Sả", price=49000, image_url="/static/images/cold-brew.jpg", description="Cà phê ủ lạnh 18 giờ cùng cam vàng và hương sả.", category=categories["Cà phê"]),
+            Product(name="Bạc Xỉu Đá", price=35000, image_url="/static/images/bac-xiu.jpg", description="Nhiều sữa tươi thanh mát, thoảng hương cà phê.", category=categories["Cà phê"]),
+
+            # Trà
+            Product(name="Trà Đào Cam Sả", price=45000, image_url="/static/images/tra-trai-cay.jpg", description="Trà đen ủ lạnh thơm hương sả cùng đào miếng giòn.", category=categories["Trà"]),
+            Product(name="Trà Vải Hoa Hồng", price=47000, image_url="/static/images/tra-trai-cay.jpg", description="Trà thơm hương hoa hồng kèm trái vải ngọt thanh.", category=categories["Trà"]),
+            Product(name="Trà Sen Vàng Huế", price=49000, image_url="/static/images/tra-sen.jpg", description="Hương sen Tịnh Tâm thanh mát kết hợp lớp kem sữa dịu nhẹ.", category=categories["Trà"]),
+            Product(name="Trà Cung Đình Đá", price=32000, image_url="/static/images/tra-sen.jpg", description="Thảo mộc cung đình Huế giải nhiệt thanh lọc.", category=categories["Trà"]),
+
+            # Trà sữa & Matcha
+            Product(name="Trà Sữa Trân Châu Đường Đen", price=45000, image_url="/static/images/tra-sua-duong-den.jpg", description="Trà sữa truyền thống kèm trân châu đường đen dẻo thơm.", category=categories["Trà sữa & Matcha"]),
+            Product(name="Trà Sữa Ô Long Nướng", price=48000, image_url="/static/images/tra-sua.jpg", description="Trà Ô Long rang thơm nồng cùng sữa tươi thanh béo.", category=categories["Trà sữa & Matcha"]),
+            Product(name="Matcha Latte", price=52000, image_url="/static/images/matcha.jpg", description="Bột trà xanh Nhật Bản đánh mịn với sữa tươi.", category=categories["Trà sữa & Matcha"]),
+
+            # Đá xay & Cacao
+            Product(name="Freeze Trà Xanh", price=55000, image_url="/static/images/freeze-tra-xanh.jpg", description="Trà xanh đá xay mịn phủ lớp kem tươi béo ngậy.", category=categories["Đá xay & Cacao"]),
+            Product(name="Cacao Sữa Nóng", price=38000, image_url="/static/images/cacao-nong.jpg", description="Cacao nguyên chất đậm đà ấm bụng cho ngày mưa Huế.", category=categories["Đá xay & Cacao"]),
+
+            # Nước ép & Sinh tố
+            Product(name="Nước Ép Cam Tươi", price=39000, image_url="/static/images/nuoc-ep-cam.jpg", description="Cam sành vắt tươi 100% giàu vitamin C.", category=categories["Nước ép & Sinh tố"]),
+            Product(name="Sinh Tố Bơ Sáp", price=48000, image_url="/static/images/matcha.jpg", description="Bơ sáp Đắk Lắk xay mịn cùng sữa đặc béo ngậy.", category=categories["Nước ép & Sinh tố"]),
+            Product(name="Sữa Chua Đánh Đá Việt Quất", price=42000, image_url="/static/images/tra-sua.jpg", description="Sữa chua nhà làm kết hợp mứt việt quất chua ngọt.", category=categories["Nước ép & Sinh tố"]),
+
+            # Bánh ngọt
+            Product(name="Tiramisu Cà Phê", price=45000, image_url="/static/images/banh-ngot.jpg", description="Bánh kem phô mai mềm mịn thấm vị espresso đậm đà.", category=categories["Bánh ngọt"]),
+            Product(name="Bánh Phô Mai Cháy", price=49000, image_url="/static/images/banh-ngot.jpg", description="Basque Burnt Cheesecake béo ngậy, tan mềm trong miệng.", category=categories["Bánh ngọt"]),
+            Product(name="Croissant Bơ Tỏi", price=38000, image_url="/static/images/banh-ngot.jpg", description="Bánh sừng bò ngàn lớp nướng giòn thơm bơ tỏi.", category=categories["Bánh ngọt"]),
+            Product(name="Cookie Socola Chip", price=25000, image_url="/static/images/banh-ngot.jpg", description="Bánh quy bơ nướng giòn rụm nhiều socola chip.", category=categories["Bánh ngọt"]),
+
+            # Ăn vặt & Combo
+            Product(name="Khô Gà Lá Chanh", price=32000, image_url="/static/images/an-vat.jpg", description="Khô gà xé sợi cay nhẹ thơm mùi lá chanh giòn rụm.", category=categories["Ăn vặt & Combo"]),
+            Product(name="Hạt Hướng Dương Vị Dừa", price=22000, image_url="/static/images/an-vat.jpg", description="Hạt hướng dương rang thơm bùi, hợp nhâm nhi cùng trà.", category=categories["Ăn vặt & Combo"]),
+            Product(name="Combo Sáng Cố Đô", price=65000, image_url="/static/images/banh-ngot.jpg", description="1 Cà phê Muối Huế + 1 Croissant Bơ Tỏi tiết kiệm hơn.", category=categories["Ăn vặt & Combo"]),
         ]
         db.session.add_all(sample_items)
 
