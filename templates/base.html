@@ -75,6 +75,11 @@
 
         <div class="d-flex align-items-center gap-2">
           {% if current_user %}
+          {% if current_user.role == 'admin' %}
+          <a class="btn btn-outline-warning btn-sm px-3" href="/admin">
+            <i class="bi bi-speedometer2 me-1"></i>Trang admin
+          </a>
+          {% endif %}
           <a class="btn btn-gold btn-sm px-3" href="{{ url_for('profile') }}">
             <i class="bi bi-person-fill me-1"></i>{{ current_user.hoten }}
           </a>
@@ -87,8 +92,8 @@
           <a class="btn btn-gold btn-sm" href="{{ url_for('auth.login') }}">
             <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
           </a>
-          <a class="btn btn-outline-light btn-sm" href="{{ url_for('profile') }}">
-            <i class="bi bi-person me-1"></i>Trang cá nhân
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.register') }}">
+            <i class="bi bi-person-plus me-1"></i>Đăng ký
           </a>
           {% endif %}
         </div>

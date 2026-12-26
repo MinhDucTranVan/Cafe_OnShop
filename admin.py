@@ -103,7 +103,7 @@ def logout():
     session.pop("user_id", None)
     session["logged_out"] = True
     flash("Đã đăng xuất khỏi trang quản trị.", "info")
-    return redirect(url_for("admin.login"))
+    return redirect(url_for("auth.login"))
 
 
 # === 1. DASHBOARD ===
@@ -172,7 +172,10 @@ def dashboard():
     ]
     max_rev = max((item["revenue"] for item in monthly_chart), default=0)
     for item in monthly_chart:
-        item["height_pct"] = max(4, round(item["revenue"] / max_rev * 100)) if max_rev and item["revenue"] else 0
+        if max_rev > 0 and item["revenue"] > 0:
+            item["height_pct"] = max(2, round(item["revenue"] / max_rev * 100, 1))
+        else:
+            item["height_pct"] = 0
 
     return render_template(
         "admin/dashboard.html",
@@ -189,6 +192,8 @@ def dashboard():
         category_summaries=category_summaries,
         max_cat_count=max_cat_count,
         monthly_chart=monthly_chart,
+        max_monthly_rev=max_rev,
+        mid_monthly_rev=round(max_rev / 2) if max_rev > 0 else 0,
         has_monthly_revenue=max_rev > 0,
     )
 
@@ -252,11 +257,11 @@ def order_detail(order_id: int):
         new_status = (request.form.get("trangthai") or "").strip()
         if new_status not in ORDER_STATUSES:
             flash("Trạng thái đơn hàng không hợp lệ.", "danger")
-        else:
-            order.trangthai = new_status
-            db.session.commit()
-            flash(f"Đã cập nhật trạng thái đơn #{order.id} thành '{new_status}'.", "success")
-        return redirect(url_for("admin.order_detail", order_id=order.id))
+            return redirect(url_for("admin.order_detail", order_id=order.id))
+        order.trangthai = new_status
+        db.session.commit()
+        flash(f"Đã cập nhật trạng thái đơn #{order.id} thành '{new_status}'.", "success")
+        return redirect(url_for("admin.orders"))
 
     return render_template("admin/order_detail.html", active_page="orders", order=order)
 
@@ -568,6 +573,27 @@ def user_update_role(user_id: int):
     user.role = new_role
     db.session.commit()
     flash(f"Đã cập nhật vai trò của '{user.hoten}' thành '{new_role}'.", "success")
+    return redirect(url_for("admin.users"))
+
+
+@admin_bp.route("/users/<int:user_id>/delete", methods=["POST"])
+@admin_required
+def user_delete(user_id: int):
+    user, err = _get_or_redirect(User, user_id, "Không tìm thấy tài khoản.", "admin.users")
+    if err:
+        return err
+
+    current_admin = get_admin_user()
+    if current_admin and user.id == current_admin.id:
+        flash("Bạn không thể tự xóa tài khoản đang đăng nhập.", "warning")
+        return redirect(url_for("admin.users"))
+
+    # Ngắt liên kết đơn hàng (Order.user_id cho phép null) để giữ lịch sử đơn
+    Order.query.filter_by(user_id=user.id).update({"user_id": None})
+    name = user.hoten
+    db.session.delete(user)
+    db.session.commit()
+    flash(f"Đã xóa tài khoản '{name}'.", "success")
     return redirect(url_for("admin.users"))
 
 

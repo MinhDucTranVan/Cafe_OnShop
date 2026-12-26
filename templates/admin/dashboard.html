@@ -69,22 +69,44 @@
         <span class="small text-muted">Không bao gồm đơn đã hủy</span>
       </div>
       <div class="card-body">
-        <div class="monthly-chart" role="img" aria-label="Sơ đồ cột doanh thu 6 tháng gần nhất">
-          {% for item in monthly_chart %}
-            <div class="monthly-chart-col" title="{{ item.label }}: {{ item.revenue|vnd }} ({{ item.orders }} đơn)">
-              <div class="monthly-chart-value">
-                {% if item.revenue > 0 %}
-                  {{ item.revenue|vnd }}
-                {% else %}
-                  0đ
-                {% endif %}
-              </div>
-              <div class="monthly-chart-track">
-                <div class="monthly-chart-bar" style="height: {{ item.height_pct }}%;"></div>
-              </div>
-              <div class="monthly-chart-label">{{ item.label }}</div>
+        <div class="monthly-chart-wrap" role="img" aria-label="Sơ đồ cột doanh thu 6 tháng gần nhất">
+          <div class="monthly-chart-yaxis" aria-hidden="true">
+            <span>{{ max_monthly_rev|vnd }}</span>
+            <span>{{ mid_monthly_rev|vnd }}</span>
+            <span>0đ</span>
+          </div>
+          <div class="monthly-chart-plot">
+            <div class="monthly-chart-grid" aria-hidden="true">
+              <div class="grid-line"></div>
+              <div class="grid-line"></div>
+              <div class="grid-line grid-baseline"></div>
             </div>
-          {% endfor %}
+            <div class="monthly-chart">
+              {% for item in monthly_chart %}
+                <div class="monthly-chart-col" title="{{ item.label }}: {{ item.revenue|vnd }} ({{ item.orders }} đơn)">
+                  <div class="monthly-chart-track">
+                    {% if item.revenue > 0 %}
+                      <div class="monthly-chart-bar" style="height: {{ item.height_pct }}%;">
+                        <span class="monthly-chart-value">{{ item.revenue|vnd }}</span>
+                      </div>
+                    {% else %}
+                      <div class="monthly-chart-bar is-empty" style="height: 0%;">
+                        <span class="monthly-chart-value text-muted">0đ</span>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="monthly-chart-xlabels">
+              {% for item in monthly_chart %}
+                <div class="monthly-chart-xlabel">
+                  <div class="monthly-chart-label">{{ item.label }}</div>
+                  <div class="monthly-chart-sub">{{ item.orders }} đơn</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
         </div>
         {% if not has_monthly_revenue %}
           <div class="small text-muted text-center mt-3">

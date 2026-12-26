@@ -122,6 +122,17 @@ def seed_initial_data() -> None:
         admin.set_password("admin123")
         db.session.add(admin)
 
+    if not User.query.filter_by(email="admin").first():
+        admin_simple = User(
+            hoten="Admin",
+            email="admin",
+            sodienthoai="",
+            diachi="12 Lê Lợi, Phú Hội, TP. Huế",
+            role="admin",
+        )
+        admin_simple.set_password("admin123")
+        db.session.add(admin_simple)
+
     if not Category.query.first():
         category_specs = [
             ("Cà phê", "Cà phê phin truyền thống, Espresso, Cold Brew & Bạc xỉu"),

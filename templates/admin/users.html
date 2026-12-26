@@ -49,6 +49,7 @@
               <th class="text-center">Số đơn</th>
               <th>Ngày tạo</th>
               <th>Vai trò</th>
+              <th class="text-end">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -69,6 +70,17 @@
                     </select>
                     <button type="submit" class="btn btn-admin-outline btn-sm">Lưu</button>
                   </form>
+                </td>
+                <td class="text-end text-nowrap">
+                  {% if admin_user and u.id == admin_user.id %}
+                    <span class="small text-muted fst-italic">Đang đăng nhập</span>
+                  {% else %}
+                    <form method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa tài khoản \'{{ u.hoten }}\'?');">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i> Xóa
+                      </button>
+                    </form>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}

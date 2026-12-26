@@ -32,6 +32,8 @@ def login():
             session.clear()
             session["user_id"] = user.id
             flash("Đăng nhập thành công.", "success")
+            if user.role == "admin":
+                return redirect("/admin")
             return redirect(url_for("index"))
 
         error = "Thông tin đăng nhập không chính xác. Vui lòng thử lại."

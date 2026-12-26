@@ -321,52 +321,126 @@ html, body {
 }
 
 /* CSS-only vertical column chart */
+.monthly-chart-wrap {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  padding: 0.5rem 0.25rem 0;
+}
+
+.monthly-chart-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 190px;
+  padding-top: 20px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.monthly-chart-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.monthly-chart-grid {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.monthly-chart-grid .grid-line {
+  border-top: 1px dashed var(--border-color);
+  width: 100%;
+}
+
+.monthly-chart-grid .grid-baseline {
+  border-top: 1px solid #d4c8ba;
+}
+
 .monthly-chart {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.75rem;
-  align-items: end;
-  padding: 0.5rem 0.25rem 0;
+  height: 190px;
 }
 
 .monthly-chart-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-}
-
-.monthly-chart-value {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--primary-brown);
-  min-height: 1.1rem;
-  text-align: center;
-  white-space: nowrap;
+  justify-content: flex-end;
+  height: 100%;
 }
 
 .monthly-chart-track {
   width: 100%;
-  max-width: 54px;
+  max-width: 58px;
   height: 170px;
-  background-color: #f3ede6;
-  border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;
   display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .monthly-chart-bar {
+  position: relative;
   width: 100%;
+  max-width: 52px;
   background: linear-gradient(180deg, var(--caramel) 0%, var(--primary-brown) 100%);
-  border-radius: 0.4rem 0.4rem 0 0;
+  border-radius: 0.45rem 0.45rem 0 0;
   transition: height 0.25s ease;
+  box-shadow: 0 2px 6px rgba(73, 49, 38, 0.16);
+}
+
+.monthly-chart-bar.is-empty {
+  box-shadow: none;
+}
+
+.monthly-chart-value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary-brown);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.monthly-chart-xlabels {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.monthly-chart-xlabel {
+  text-align: center;
 }
 
 .monthly-chart-label {
-  font-size: 0.78rem;
-  font-weight: 500;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.monthly-chart-sub {
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 

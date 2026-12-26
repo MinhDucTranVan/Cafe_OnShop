@@ -13,14 +13,13 @@
       <label class="form-label visually-hidden" for="identifier">Số điện thoại hoặc email</label>
       <input class="form-control auth-input" id="identifier" name="identifier" type="text" placeholder="Số điện thoại / Email" value="{{ identifier }}" autocomplete="username" required autofocus>
     </div>
-    <div class="mb-1">
+    <div class="mb-3">
       <label class="form-label visually-hidden" for="password">Mật khẩu</label>
       <div class="input-group auth-input-group">
         <input class="form-control auth-input" id="password" name="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
         <button class="btn auth-password-toggle" type="button" data-password-toggle="password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
       </div>
     </div>
-    <div class="text-end mb-3"><a class="auth-small-link" href="{{ url_for('auth.forgot_password') }}">Quên mật khẩu?</a></div>
     <button class="btn btn-coffee w-100 py-2 fw-semibold" type="submit">ĐĂNG NHẬP</button>
     <div class="text-center mt-3 small text-muted">Chưa có tài khoản? <a class="auth-signup-link" href="{{ url_for('auth.register') }}">Đăng ký ngay</a></div>
   </form>

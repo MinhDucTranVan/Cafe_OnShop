@@ -832,12 +832,6 @@ def order_history():
 def profile():
     user = get_current_user()
 
-    if user is None and not session.get("logged_out"):
-        default_user = User.query.first()
-        if default_user:
-            session["user_id"] = default_user.id
-            user = default_user
-
     if user is None:
         return render_template("profile.html", user=None, errors={}, form_data={})
 
@@ -877,16 +871,6 @@ def logout():
     session.pop("user_id", None)
     session["logged_out"] = True
     flash("Bạn đã đăng xuất.", "info")
-    return redirect(url_for("profile"))
-
-
-@app.route("/profile/reenter", methods=["POST"])
-def reenter_profile():
-    session.pop("logged_out", None)
-    default_user = User.query.first()
-    if default_user:
-        session["user_id"] = default_user.id
-    flash("Đã vào lại phiên tài khoản.", "success")
     return redirect(url_for("profile"))
 # === KẾT THÚC: TRANG CÁ NHÂN ===
 
