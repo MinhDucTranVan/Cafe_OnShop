@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký - Cafe_OnShop Huế{% endblock %}
+{% block content %}
+<section class="auth-card register-card mx-auto">
+  <div class="register-header">
+    <a class="register-back" href="{{ url_for('auth.login') }}" aria-label="Quay lại đăng nhập"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="fw-bold mb-0">Tạo tài khoản mới</h2>
+  </div>
+  <form class="p-4" method="post" action="{{ url_for('auth.register') }}">
+    {% if errors.get('terms') %}<div class="text-danger small mb-2">{{ errors.terms }}</div>{% endif %}
+    <input class="form-control register-input mb-3" id="hoten" name="hoten" type="text" placeholder="Họ và tên" value="{{ form_data.hoten }}" autocomplete="name" required>
+    {% if errors.get('hoten') %}<div class="text-danger small mt-n2 mb-2">{{ errors.hoten }}</div>{% endif %}
+
+    <input class="form-control register-input mb-3" id="sodienthoai" name="sodienthoai" type="tel" placeholder="Số điện thoại" value="{{ form_data.sodienthoai }}" autocomplete="tel" required>
+    {% if errors.get('sodienthoai') %}<div class="text-danger small mt-n2 mb-2">{{ errors.sodienthoai }}</div>{% endif %}
+
+    <input class="form-control register-input mb-3" id="email" name="email" type="email" placeholder="Email" value="{{ form_data.email }}" autocomplete="email" required>
+    {% if errors.get('email') %}<div class="text-danger small mt-n2 mb-2">{{ errors.email }}</div>{% endif %}
+
+    <div class="input-group register-input-group mb-3">
+      <input class="form-control register-input" id="password" name="password" type="password" placeholder="Mật khẩu" autocomplete="new-password" required>
+      <button class="btn register-password-toggle" type="button" data-password-toggle="password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+    </div>
+    {% if errors.get('password') %}<div class="text-danger small mt-n2 mb-2">{{ errors.password }}</div>{% endif %}
+
+    <div class="input-group register-input-group mb-3">
+      <input class="form-control register-input" id="confirm_password" name="confirm_password" type="password" placeholder="Xác nhận mật khẩu" autocomplete="new-password" required>
+      <button class="btn register-password-toggle" type="button" data-password-toggle="confirm_password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+    </div>
+    {% if errors.get('confirm_password') %}<div class="text-danger small mt-n2 mb-2">{{ errors.confirm_password }}</div>{% endif %}
+
+    <div class="form-check register-terms mb-3">
+      <input class="form-check-input" id="agree_terms" name="agree_terms" type="checkbox" value="yes" required {% if terms_checked %}checked{% endif %}>
+      <label class="form-check-label" for="agree_terms">Tôi đồng ý với <a href="#termsModal" data-bs-toggle="modal">Điều khoản sử dụng</a></label>
+    </div>
+
+    <button class="btn btn-coffee w-100 py-2 fw-semibold" type="submit">ĐĂNG KÝ</button>
+    <div class="text-center mt-3 small">Đã có tài khoản? <a class="auth-signup-link" href="{{ url_for('auth.login') }}">Đăng nhập</a></div>
+  </form>
+</section>
+
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="termsModalLabel">Điều khoản sử dụng</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+    <div class="modal-body small">Khi tạo tài khoản, bạn đồng ý cung cấp thông tin chính xác và sử dụng tài khoản cho việc đặt hàng tại Cafe_OnShop. Thông tin liên hệ được dùng để hỗ trợ đơn hàng và giao nhận.</div>
+  </div></div>
+</div>
+{% endblock %}

@@ -243,3 +243,29 @@ main {
   color: rgba(255, 255, 255, 0.78);
   font-size: 0.9rem;
 }
+
+/* Account sign-in page */
+.auth-card { width: min(100%, 440px); margin-top: 2rem; margin-bottom: 2rem; overflow: hidden; border: 1px solid rgba(92, 61, 42, .12); border-radius: 1.25rem; background: #fffdf9; box-shadow: 0 1rem 2.5rem rgba(48, 31, 20, .12); }
+.auth-header { padding: 2rem 1.5rem 1.5rem; text-align: center; color: #fff; background: linear-gradient(135deg, #4b2e20, #805638); }
+.login-brand-mark { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin: 0 auto 1rem; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: #f5ce85; font-size: 1.5rem; }
+.auth-input { min-height: 2.9rem; border-color: #e8dfd4; background-color: #fff; }
+.auth-input:focus { border-color: #a77b4d; box-shadow: 0 0 0 .2rem rgba(167,123,77,.15); }
+.auth-input-group .auth-input { border-right: 0; }
+.auth-password-toggle { border: 1px solid #e8dfd4; border-left: 0; color: #70533e; background: #fff; }
+.auth-password-toggle:hover { color: #3d281b; background: #faf5ee; }
+.auth-small-link, .auth-signup-link { color: #805638; font-weight: 600; text-decoration: none; }
+.auth-small-link:hover, .auth-signup-link:hover { color: #4b2e20; text-decoration: underline; }
+
+/* Registration form */
+.register-card { max-width: 480px; }
+.register-header { position: relative; padding: 1.4rem 3.5rem; color: #fff; text-align: center; background: linear-gradient(135deg, #4b2e20, #805638); }
+.register-back { position: absolute; top: 50%; left: 1.25rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: #fff; text-decoration: none; }
+.register-back:hover { color: #f5ce85; background: rgba(255,255,255,.1); }
+.register-input { min-height: 2.85rem; border-color: #e8dfd4; }
+.register-input:focus { border-color: #a77b4d; box-shadow: 0 0 0 .2rem rgba(167,123,77,.15); }
+.register-input-group .register-input { border-right: 0; }
+.register-password-toggle { border: 1px solid #e8dfd4; border-left: 0; color: #70533e; background: #fff; }
+.register-password-toggle:hover { color: #3d281b; background: #faf5ee; }
+.register-terms a { color: #805638; font-weight: 600; text-decoration: none; }
+.register-terms a:hover { text-decoration: underline; }
+.mt-n2 { margin-top: -.5rem !important; }

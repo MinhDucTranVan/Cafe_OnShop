@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập - Cafe_OnShop Huế{% endblock %}
+{% block content %}
+<section class="auth-card login-card mx-auto">
+  <div class="auth-header login-header">
+    <div class="login-brand-mark"><i class="bi bi-cup-hot-fill"></i></div>
+    <h2 class="brand-font fw-bold mb-1">Cafe_OnShop</h2>
+    <p class="mb-0 opacity-75">Chào bạn trở lại!</p>
+  </div>
+  <form class="p-4 pt-3" method="post" action="{{ url_for('auth.login') }}">
+    {% if error %}<div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>{% endif %}
+    <div class="mb-3">
+      <label class="form-label visually-hidden" for="identifier">Số điện thoại hoặc email</label>
+      <input class="form-control auth-input" id="identifier" name="identifier" type="text" placeholder="Số điện thoại / Email" value="{{ identifier }}" autocomplete="username" required autofocus>
+    </div>
+    <div class="mb-1">
+      <label class="form-label visually-hidden" for="password">Mật khẩu</label>
+      <div class="input-group auth-input-group">
+        <input class="form-control auth-input" id="password" name="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+        <button class="btn auth-password-toggle" type="button" data-password-toggle="password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+      </div>
+    </div>
+    <div class="text-end mb-3"><a class="auth-small-link" href="{{ url_for('auth.forgot_password') }}">Quên mật khẩu?</a></div>
+    <button class="btn btn-coffee w-100 py-2 fw-semibold" type="submit">ĐĂNG NHẬP</button>
+    <div class="text-center mt-3 small text-muted">Chưa có tài khoản? <a class="auth-signup-link" href="{{ url_for('auth.register') }}">Đăng ký ngay</a></div>
+  </form>
+</section>
+{% endblock %}
