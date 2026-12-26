@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ hàng - Cafe_OnShop Huế{% endblock %}
+
+{% block page_styles %}
+<link href="{{ url_for('static', filename='css/cart.css') }}" rel="stylesheet">
+{% endblock %}
+
+
+{% block content %}
+
+<div class="cart-page">
+
+    <!-- PAGE HEADER -->
+    <div class="cart-heading">
+
+        <div>
+            <span class="cart-eyebrow">YOUR SHOPPING CART</span>
+
+            <h1 class="brand-font fw-bold mt-2 mb-2">
+                Giỏ hàng của bạn
+            </h1>
+
+            <p class="text-muted mb-0">
+                Kiểm tra các món yêu thích trước khi đặt hàng.
+            </p>
+        </div>
+
+        <a href="{{ url_for('index') }}" class="continue-shopping">
+            <i class="bi bi-arrow-left me-2"></i>
+            Tiếp tục mua hàng
+        </a>
+
+    </div>
+
+
+    <!-- EMPTY CART -->
+    <div id="cartEmpty"
+         class="cart-empty surface-card text-center p-5"
+         {% if items %}hidden{% endif %}>
+
+        <div class="empty-cart-icon">
+            <i class="bi bi-bag-x"></i>
+        </div>
+
+        <h3 class="brand-font fw-bold mb-2">
+            Giỏ hàng đang trống
+        </h3>
+
+        <p class="text-muted mb-4">
+            Bạn chưa có sản phẩm nào trong giỏ hàng.
+            Hãy khám phá thực đơn Cafe_OnShop nhé!
+        </p>
+
+        <a href="{{ url_for('index') }}" class="btn btn-coffee px-4 py-2">
+            <i class="bi bi-cup-hot me-2"></i>
+            Khám phá thực đơn
+        </a>
+
+    </div>
+
+
+    <!-- CART CONTENT -->
+    <div id="cartLayout"
+         class="cart-layout"
+         {% if not items %}hidden{% endif %}>
+
+
+        <!-- LEFT: CART ITEMS -->
+        <section class="cart-main">
+
+            <div class="cart-list-heading">
+
+                <h5 class="fw-bold mb-0">
+                    Sản phẩm đã chọn
+                </h5>
+
+                <span class="text-muted small" id="cartItemCount">
+                    {{ item_count }} món
+                </span>
+
+            </div>
+
+
+            <div id="cartItems" class="d-flex flex-column gap-3">
+
+                {% for item in items %}
+
+                <article class="cart-item surface-card"
+                         data-cart-item
+                         data-cart-key="{{ item.key }}">
+
+                    <!-- IMAGE -->
+                    <div class="cart-image">
+
+                        {% if item.image_url %}
+
+                        <img src="{{ item.image_url }}"
+                             alt="{{ item.name }}"
+                             onerror="this.hidden=true;
+                                      this.nextElementSibling.hidden=false;">
+
+                        <div class="image-fallback" hidden>
+                            <i class="bi bi-cup-hot"></i>
+                        </div>
+
+                        {% else %}
+
+                        <div class="image-fallback">
+                            <i class="bi bi-cup-hot"></i>
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- PRODUCT INFORMATION -->
+                    <div class="cart-product-info">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-start gap-3">
+
+                            <div>
+                                <h5 class="cart-product-name">
+                                    {{ item.name }}
+                                </h5>
+
+                                <p class="cart-product-description">
+                                    {{ item.unit_price | vnd }} / món
+                                </p>
+                            </div>
+
+                            <button type="button"
+                                    class="remove-cart-btn"
+                                    data-action="remove"
+                                    title="Xóa sản phẩm"
+                                    aria-label="Xóa {{ item.name }}">
+
+                                <i class="bi bi-trash3"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- PRODUCT OPTIONS -->
+                        <div class="cart-options">
+
+                            {% if item.size != "Không" %}
+                            <span>
+                                Size {{ item.size }}
+                            </span>
+                            {% endif %}
+
+                            {% if item.duong != "Không" %}
+                            <span>
+                                Đường {{ item.duong }}
+                            </span>
+                            {% endif %}
+
+                            {% if item.da != "Không" %}
+                            <span>
+                                Đá {{ item.da }}
+                            </span>
+                            {% endif %}
+
+                            {% if item.topping != "Không" %}
+                            <span>
+                                {{ item.topping }}
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if not item.is_available %}
+                        <p class="unavailable-note">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            Sản phẩm hiện không kinh doanh.
+                        </p>
+                        {% endif %}
+
+
+                        <!-- QUANTITY -->
+                        <div class="cart-item-bottom">
+
+                            <div class="quantity-control">
+
+                                <button type="button"
+                                        class="quantity-btn"
+                                        data-action="decrease"
+                                        aria-label="Giảm số lượng"
+                                        {% if item.quantity <= 1 %}disabled{% endif %}>
+                                    −
+                                </button>
+
+                                <span data-quantity class="quantity-value">
+                                    {{ item.quantity }}
+                                </span>
+
+                                <button type="button"
+                                        class="quantity-btn"
+                                        data-action="increase"
+                                        aria-label="Tăng số lượng"
+                                        {% if item.quantity >= 99 %}disabled{% endif %}>
+                                    +
+                                </button>
+
+                            </div>
+
+                            <div class="cart-line-total">
+
+                                <span>Thành tiền</span>
+
+                                <strong data-line-total>
+                                    {{ item.line_total | vnd }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT: ORDER SUMMARY -->
+        <aside class="cart-sidebar">
+
+            <div class="summary-card surface-card">
+
+                <h5 class="brand-font fw-bold mb-4">
+                    Tóm tắt đơn hàng
+                </h5>
+
+
+                <div class="summary-row">
+
+                    <span>Số lượng sản phẩm</span>
+
+                    <strong id="summaryItemCount">
+                        {{ item_count }} món
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>Tạm tính</span>
+
+                    <strong id="cartSubtotal">
+                        {{ subtotal | vnd }}
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>Phí giao hàng</span>
+
+                    <strong class="text-muted">
+                        Chưa tính
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-divider"></div>
+
+
+                <div class="summary-total">
+
+                    <span>Tổng tạm tính</span>
+
+                    <strong id="cartEstimatedTotal">
+                        {{ subtotal | vnd }}
+                    </strong>
+
+                </div>
+
+
+                <div class="shipping-note">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    Phí giao hàng sẽ được xác định
+                    sau khi bạn cung cấp địa chỉ nhận hàng.
+
+                </div>
+
+
+                <!-- CHECKOUT -->
+                <a href="{{ url_for('checkout') }}"
+                    class="btn btn-coffee w-100 py-3 mt-4">
+
+                    Tiếp tục đặt hàng
+
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </a>
+
+                <p class="checkout-note">
+                    Chức năng đặt hàng sẽ được kết nối ở bước tiếp theo.
+                </p>
+
+
+                <div class="payment-note">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <span>
+                        Thông tin đơn hàng được xử lý an toàn.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}

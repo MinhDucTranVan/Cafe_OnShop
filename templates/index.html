@@ -90,8 +90,24 @@
                 <div class="small text-muted">Từ</div>
                 <div class="price-tag">{{ item.price | vnd }}</div>
               </div>
-              <button type="button" class="btn btn-coffee btn-sm px-3"
-                      onclick="alert('Đã chọn: {{ item.name }} ({{ item.price | vnd }})')">
+              <button
+                type="button"
+                class="btn btn-coffee btn-sm px-3"
+                data-add-product
+                data-product-id="{{ item.id }}"
+                data-product-name="{{ item.name }}"
+                data-product-price="{{ item.price }}"
+                data-product-image="{{ item.image_url }}"
+                data-is-drink="{{
+                  'true' if cat_name in [
+                    'Cà phê',
+                    'Trà',
+                    'Trà sữa & Matcha',
+                    'Đá xay & Cacao',
+                    'Nước ép & Sinh tố'
+                  ] else 'false'
+                }}"
+              >
                 <i class="bi bi-plus-lg me-1"></i>Chọn món
               </button>
             </div>
@@ -108,4 +124,211 @@
     {% endfor %}
   </div>
 </section>
+
+<!-- MODAL TÙY CHỈNH SẢN PHẨM -->
+<div class="modal fade" id="productOptionsModal" tabindex="-1"
+     aria-labelledby="productOptionsTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 rounded-4 shadow">
+
+            <!-- HEADER -->
+            <div class="modal-header border-bottom">
+
+                <h5 class="modal-title fw-bold brand-font"
+                    id="productOptionsTitle">
+                    Tùy chỉnh món
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+
+            <!-- BODY -->
+            <div class="modal-body p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+
+                    <img id="modalProductImage"
+                         src=""
+                         alt=""
+                         class="rounded-3"
+                         style="width: 85px; height: 85px; object-fit: cover;">
+
+                    <div>
+                        <h5 class="fw-bold mb-1" id="modalProductName"></h5>
+
+                        <div class="price-tag" id="modalProductPrice"></div>
+                    </div>
+
+                </div>
+
+
+                <form id="productOptionsForm">
+
+                    <input type="hidden" id="modalProductId">
+
+
+                    <!-- OPTIONS FOR DRINKS -->
+                    <div id="drinkOptions">
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Kích cỡ
+                            </label>
+
+                            <select class="form-select" id="productSize">
+
+                                <option value="M">Size M</option>
+                                <option value="L">Size L</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Lượng đường
+                            </label>
+
+                            <select class="form-select" id="productSugar">
+
+                                <option value="0%">0%</option>
+                                <option value="50%">50%</option>
+                                <option value="70%">70%</option>
+                                <option value="100%" selected>100%</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Lượng đá
+                            </label>
+
+                            <select class="form-select" id="productIce">
+
+                                <option value="0%">0%</option>
+                                <option value="50%" selected>50%</option>
+                                <option value="100%">100%</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Topping
+                            </label>
+
+                            <select class="form-select" id="productTopping">
+
+                                <option value="Không">Không</option>
+                                <option value="Trân châu">Trân châu</option>
+                                <option value="Thạch">Thạch</option>
+                                <option value="Kem cheese">Kem cheese</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- QUANTITY -->
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Số lượng
+                        </label>
+
+                        <div class="input-group" style="max-width: 145px;">
+
+                            <button class="btn btn-outline-coffee"
+                                    type="button"
+                                    id="decreaseProductQuantity">
+                                −
+                            </button>
+
+                            <input type="number"
+                                   class="form-control text-center"
+                                   id="productQuantity"
+                                   value="1"
+                                   min="1"
+                                   max="99">
+
+                            <button class="btn btn-outline-coffee"
+                                    type="button"
+                                    id="increaseProductQuantity">
+                                +
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+                    <button type="submit"
+                            class="btn btn-coffee w-100 py-2 mt-3"
+                            id="addToCartButton">
+
+                        <i class="bi bi-bag-plus me-2"></i>
+                        Thêm vào giỏ hàng
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- THÔNG BÁO THÊM GIỎ HÀNG -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+    <div id="cartToast"
+         class="toast border-0 shadow"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true">
+
+        <div class="toast-header">
+
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+
+            <strong class="me-auto">Cafe_OnShop</strong>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="toast">
+            </button>
+
+        </div>
+
+        <div class="toast-body" id="cartToastMessage">
+            Đã thêm sản phẩm vào giỏ hàng.
+        </div>
+
+    </div>
+
+</div>
 {% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Đặt hàng thành công - Cafe_OnShop{% endblock %}
+
+{% block content %}
+
+<div class="order-success-page">
+
+    <div class="order-success-card surface-card">
+
+        <div class="success-icon">
+            <i class="bi bi-check-lg"></i>
+        </div>
+
+        <h2 class="brand-font fw-bold mt-3">
+            Đặt hàng thành công!
+        </h2>
+
+        <p class="text-muted mt-2">
+            Cảm ơn bạn đã lựa chọn Cafe_OnShop.
+            Đơn hàng của bạn đã được ghi nhận.
+        </p>
+
+
+        <div class="success-order-info">
+
+            <div>
+                <span>Mã đơn hàng</span>
+
+                <strong>
+                    ON-{{ "%04d"|format(order.id) }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Ngày đặt</span>
+
+                <strong>
+                    {{ order.ngaydat.strftime('%d/%m/%Y %H:%M') }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Trạng thái</span>
+
+                <strong class="text-warning">
+                    {{ order.trangthai }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Phương thức thanh toán</span>
+
+                <strong>{{ order.thanhtoan }}</strong>
+            </div>
+
+            <div class="success-total">
+                <span>Tổng thanh toán tạm tính</span>
+
+                <strong>{{ order.tongtien | vnd }}</strong>
+            </div>
+
+        </div>
+
+
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+
+            <a href="{{ url_for('index') }}" class="btn btn-coffee flex-fill py-2">
+
+                <i class="bi bi-house-door me-1"></i>
+                Tiếp tục mua hàng
+
+            </a>
+
+            <a href="{{ url_for('profile') }}" class="btn btn-outline-coffee flex-fill py-2">
+
+                <i class="bi bi-person me-1"></i>
+                Trang cá nhân
+
+            </a>
+
+            <a href="{{ url_for('order_history') }}" class="btn btn-outline-coffee flex-fill py-2">
+
+                <i class="bi bi-clock-history me-1"></i>
+                Lịch sử mua hàng
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+    .order-success-page {
+        max-width: 650px;
+        margin: 30px auto;
+    }
+
+    .order-success-card {
+        padding: 40px;
+        text-align: center;
+    }
+
+    .success-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+        background: #e7f5ed;
+        color: #32815e;
+
+        font-size: 2.5rem;
+    }
+
+    .order-success-card h2 {
+        color: var(--espresso);
+    }
+
+    .success-order-info {
+        margin-top: 30px;
+        padding: 20px;
+
+        text-align: left;
+
+        background: var(--cream);
+        border-radius: 12px;
+    }
+
+    .success-order-info>div {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+
+        padding: 11px 0;
+        border-bottom: 1px solid var(--sand);
+
+        font-size: 0.82rem;
+    }
+
+    .success-order-info>div:last-child {
+        border-bottom: none;
+    }
+
+    .success-order-info span {
+        color: var(--text-muted);
+    }
+
+    .success-order-info strong {
+        color: var(--text-dark);
+        text-align: right;
+    }
+
+    .success-order-info .success-total {
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 5px;
+    }
+
+    .success-total strong {
+        color: #9e3d24;
+        font-size: 1.5rem;
+    }
+
+    @media (max-width: 575px) {
+        .order-success-card {
+            padding: 24px 16px;
+        }
+    }
+</style>
+
+{% endblock %}
