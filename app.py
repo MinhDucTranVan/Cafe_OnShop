@@ -839,14 +839,12 @@ def profile():
     form_data = {
         "hoten": user.hoten,
         "sodienthoai": user.sodienthoai,
-        "diachi": user.diachi,
     }
 
     if request.method == "POST":
         hoten = (request.form.get("hoten") or "").strip()
         sodienthoai = (request.form.get("sodienthoai") or "").strip()
-        diachi = (request.form.get("diachi") or "").strip()
-        form_data = {"hoten": hoten, "sodienthoai": sodienthoai, "diachi": diachi}
+        form_data = {"hoten": hoten, "sodienthoai": sodienthoai}
 
         if not hoten:
             errors["hoten"] = "Vui lòng nhập họ tên."
@@ -856,9 +854,8 @@ def profile():
         if not errors:
             user.hoten = hoten
             user.sodienthoai = sodienthoai
-            user.diachi = diachi
             db.session.commit()
-            flash("Đã cập nhật thông tin tài khoản và địa chỉ nhận hàng.", "success")
+            flash("Đã cập nhật thông tin tài khoản.", "success")
             return redirect(url_for("profile"))
 
     return render_template(
