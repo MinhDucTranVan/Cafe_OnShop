@@ -298,13 +298,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const result = await response.json();
 
+                // Chưa đăng nhập
+                if (response.status === 401) {
+                    alert(result.error);
+                    window.location.href = "/login";
+                    return;
+                }
 
                 if (!response.ok || !result.success) {
-
                     throw new Error(
                         result.error || "Không thể thêm sản phẩm."
                     );
-
                 }
 
 
@@ -342,13 +346,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 document.addEventListener("click", (event) => {
-  const toggle = event.target.closest("[data-password-toggle]");
-  if (!toggle) return;
-  const input = document.getElementById(toggle.dataset.passwordToggle);
-  if (!input) return;
-  const showPassword = input.type === "password";
-  input.type = showPassword ? "text" : "password";
-  toggle.setAttribute("aria-label", showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu");
-  const icon = toggle.querySelector("i");
-  if (icon) icon.className = showPassword ? "bi bi-eye-slash" : "bi bi-eye";
+    const toggle = event.target.closest("[data-password-toggle]");
+    if (!toggle) return;
+    const input = document.getElementById(toggle.dataset.passwordToggle);
+    if (!input) return;
+    const showPassword = input.type === "password";
+    input.type = showPassword ? "text" : "password";
+    toggle.setAttribute("aria-label", showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    const icon = toggle.querySelector("i");
+    if (icon) icon.className = showPassword ? "bi bi-eye-slash" : "bi bi-eye";
 });

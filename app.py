@@ -295,6 +295,12 @@ def api_get_cart():
 @app.route("/api/cart/add/<int:product_id>", methods=["POST"])
 def api_add_to_cart(product_id):
 
+    # KIỂM TRA ĐĂNG NHẬP
+    if not get_current_user():
+        return jsonify({
+            "success": False,
+            "error": "Vui lòng đăng nhập để mua hàng."
+        }), 401
     product = db.session.get(Product, product_id)
 
     if product is None:
@@ -481,6 +487,11 @@ def cart():
 @app.route("/checkout", methods=["GET", "POST"])
 def checkout():
 
+    user = get_current_user()
+    # KIỂM TRA ĐĂNG NHẬP
+    if not user:
+        flash("Vui lòng đăng nhập để thanh toán.", "warning")
+        return redirect(url_for("auth.login"))
     cart_data = get_cart_summary()
     items = cart_data["items"]
 
@@ -488,7 +499,6 @@ def checkout():
         flash("Giỏ hàng của bạn đang trống.", "warning")
         return redirect(url_for("cart"))
 
-    user = get_current_user()
 
     form_data = {
         "hoten": user.hoten if user else "",
